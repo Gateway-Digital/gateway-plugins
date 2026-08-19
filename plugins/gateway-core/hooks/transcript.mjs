@@ -5,6 +5,7 @@ import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 export function newLinesSince(transcriptText, offset) {
   const lines = transcriptText.split("\n").filter((l) => l.length > 0);
@@ -80,6 +81,9 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// argv[1] is a native path (C:\... on Windows), so `file://${argv[1]}` yields
+// file://C:/... - one slash short of import.meta.url's file:///C:/... form, and the
+// guard never matched. pathToFileURL normalizes separators and slashes on every platform.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().then(() => process.exit(0)).catch(() => process.exit(0));
 }
